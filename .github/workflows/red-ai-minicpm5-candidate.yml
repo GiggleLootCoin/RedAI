@@ -1,4 +1,4 @@
-name: Build RedAI MiniCPM5 Candidate
+name: Build RedAI MiniCPM5
 
 on:
   workflow_dispatch:
@@ -23,7 +23,7 @@ jobs:
       - name: Checkout RedAI
         uses: actions/checkout@v4
 
-      - name: Withdraw previous candidate until this build passes full verification
+      - name: Prepare previous model release for replacement after verification
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -31,10 +31,10 @@ jobs:
             release_id="$(printf '%s' "$release_json" | jq -r '.id // empty')"
             if [ -n "$release_id" ]; then
               gh api --method PATCH "repos/${GITHUB_REPOSITORY}/releases/$release_id" -F draft=true
-              echo "Previous candidate release moved to draft pending fresh verification."
+              echo "Previous model release moved to draft pending fresh verification."
             fi
           else
-            echo "No published candidate release found; continuing with fresh verification."
+            echo "No previous published model release found; continuing with fresh verification."
           fi
 
       - name: Set up Python
@@ -57,11 +57,11 @@ jobs:
           cmake -S llama.cpp -B llama.cpp/build -DGGML_NATIVE=OFF -DGGML_BLAS=OFF
           cmake --build llama.cpp/build --config Release -j2 --target llama-quantize llama-cli
 
-      - name: Convert RedAI MiniCPM5 candidate to F16 GGUF
+      - name: Convert RedAI MiniCPM5 to F16 GGUF
         run: |
           python llama.cpp/convert_hf_to_gguf.py artifacts/RedAI_MiniCPM5 --outfile RedAI_MiniCPM5_F16.gguf --outtype f16
 
-      - name: Quantize candidate to Q4_K_M
+      - name: Quantize RedAI to Q4_K_M
         run: |
           llama.cpp/build/bin/llama-quantize RedAI_MiniCPM5_F16.gguf RedAI-MiniCPM5-1B-Q4_K_M.gguf Q4_K_M
 
