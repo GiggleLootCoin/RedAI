@@ -1,56 +1,64 @@
-# RedAI
+# RedAI — MiniCPM5-1B
 
-Standalone local AI model for RedUI.
+RedAI is the locally runnable AI model personalized by **LittleRedBigSmile**. This repository contains the model build pipeline and its separately published MiniCPM5 candidate release.
 
-## Current build target
+## Current model candidate
 
-- Foundation: **Qwen3-1.7B**
-- Personalization: **Red's Ways Of Thinking**
-- Fine-tuning: **LoRA with assistant-completion-only loss**
-- Quantization: **GGUF Q4_K_M**
-- Runtime target: **Android / Galaxy A12-class hardware**
-- Design goal: **free, offline-first local inference**, with optional external tools only when explicitly invoked
+- **Model file:** `RedAI-MiniCPM5-1B-Q4_K_M.gguf`
+- **Foundation:** MiniCPM5-1B
+- **Personalization:** RedAI identity and Red's Ways Of Thinking
+- **Format:** GGUF, Q4_K_M quantization
+- **Build:** GitHub Actions workflow `.github/workflows/red-ai-minicpm5-candidate.yml`
+- **Candidate release:** [RedAI MiniCPM5-1B Candidate](https://github.com/GiggleLootCoin/RedAI/releases/tag/redai-minicpm5-candidate)
 
-## What was improved
+This is a **candidate release**, not a claim that the model has been proven on every Android device. It was built and tested in GitHub Actions. It has not been confirmed running on the Samsung Galaxy A12 itself.
 
-The training pipeline is deliberately conservative because the personalization corpus is small. RedAI now:
+## What's included in the candidate release
 
-- trains only on assistant completion tokens instead of wasting capacity learning to reproduce system/user prompts;
-- uses the Qwen chat template consistently for training and llama.cpp verification;
-- keeps the foundation at Qwen3-1.7B, which is a stronger practical fit for the Galaxy A12 than moving to a much larger model;
-- preserves Red's Ways Of Thinking as personalized material while teaching the model to distinguish framework/perspective from independently verified fact;
-- includes identity, correction, honesty, tool-use, privacy, planning, math, ambiguity, and failure-reporting anchors;
-- verifies non-empty output, identity, creator, normal chat, math, capabilities, app/project naming, current-information honesty, and hidden response-planning leakage before packaging.
+Download all four companion assets from the candidate release:
 
-## Identity
+1. `RedAI-MiniCPM5-1B-Q4_K_M.gguf` — the quantized model weights.
+2. `RedAI-MiniCPM5-1B-Q4_K_M.gguf.sha256` — SHA-256 checksum for the model file.
+3. `RedAI-MiniCPM5-System-Prompt.txt` — identity, behaviour, privacy and framework instructions.
+4. `RedAI-MiniCPM5-README.txt` — short release notes.
 
-RedAI is created and personalized by Red, also known as LittleRedBigSmile. The user-facing identity is RedAI; the human creator is Red. The model does not claim ownership of the underlying foundation weights.
+**Important:** The GGUF is the model weights; it is not a complete app or a self-installing Android package. For the intended RedAI behaviour, load the accompanying system prompt in a compatible runtime. The runtime itself must support the MiniCPM5 chat template and GGUF architecture.
 
-## Recommended local runtime
+## Runtime setup
 
-- Context: **2048 tokens** for the Galaxy A12 preset
-- Temperature: **0.70**
-- Top-p: **0.80–0.90**
-- Top-k: **20–40**
-- Repeat penalty: **1.10**
-- Max output: **512 tokens**
-- CPU threads: **4**
-- Memory mapping: **enabled**
-- Flash attention: **when supported**
-- GPU layers: **0 by default for stability**
+Use a recent `llama.cpp` build that supports MiniCPM5 GGUF and its chat template. Configure the runtime for non-thinking chat:
 
-The model's underlying Qwen3-1.7B context capacity is larger, but the 2048-token local preset is intentional: it reduces memory pressure and keeps the phone-focused runtime practical.
+- Chat-template option: `enable_thinking=false`
+- Reasoning: disabled, if the runtime exposes that option
+- GPU offload: `0` for a CPU-only phone
+- Start with a short context (512–1024 tokens) and increase only if the device has enough free memory.
+- On low-memory phones, start with 2 CPU threads; adjust only after testing.
 
-## Free build
+The model file is approximately 656 MiB. The runtime needs additional memory for the model's working buffers and context, so free storage alone does not guarantee that a phone can load it. Performance and stability depend on available RAM, Android version, runtime build and other apps running.
 
-RedAI is built from the repository using GitHub Actions and open-source tooling. No paid API, paid model host, subscription, or proprietary inference service is required to build or run the GGUF locally.
+## Build and verification
 
-## Optional live web search
+The GitHub Actions workflow installs its own build dependencies on the temporary Linux runner. It installs Python 3.11, CPU PyTorch, Transformers, Datasets, PEFT, Accelerate, Safetensors, SentencePiece and Hugging Face Hub; fine-tunes the MiniCPM5-1B base; builds `llama.cpp`; converts the result to F16 GGUF; quantizes it to Q4_K_M; then runs model-response checks before packaging the four release assets.
 
-The GGUF remains fully local and independent of web access. The RedAI Android app includes an optional search integration with no-key DuckDuckGo and Wikipedia providers, plus an optional Tavily provider (current free tier: 1,000 credits/month, no credit card). Search runs only for explicit research/verification or current-information requests. Only the newest user question is sent to the provider; ordinary local chat remains local.
+The recorded candidate workflow run completed successfully, including the training, conversion, quantization, verification and release-publishing steps:
 
-See [WEB_SEARCH.md](WEB_SEARCH.md) for provider costs, privacy behavior, Android setup, the standalone bridge for compatible tool-calling frontends, and the ChatterUI limitation. The independent bridge is in [bridge/](bridge/).
+[Open the candidate build run](https://github.com/GiggleLootCoin/RedAI/actions/runs/42494681618)
 
-## Release
+These checks establish that the build and automated Linux tests passed. They do **not** establish Android installation, Galaxy A12 compatibility, acceptable response speed, or integration into the separate RedAI Android app.
 
-The redai-latest GitHub Release contains the verified RedAI.gguf package and SHA-256 checksum. The release is rebuilt whenever the main training/build pipeline is deliberately updated. Web search is provided by the app/bridge, not baked into or required by the GGUF.
+## What the GGUF does and does not provide
+
+- **Included:** local text generation from the model weights; personalized identity and framework material when the companion system prompt is supplied.
+- **Not included:** an Android app, graphical interface, microphone, speech output, continuous hands-free voice, camera/vision, live web search, or internet connection.
+- **External tools:** web search and other actions require a runtime or app to implement and explicitly connect those tools. The GGUF cannot perform live searches by itself.
+
+## Attribution
+
+**RedAI was created and personalized by LittleRedBigSmile.** The underlying MiniCPM5-1B foundation model is from OpenBMB. This foundation-model attribution is separate from the creator credit for RedAI.
+
+## Reproducibility and integrity
+
+The workflow currently resolves the upstream MiniCPM5-1B model and the latest `llama.cpp` source at build time rather than pinning both to immutable revisions. A future reproducible build should pin those upstream revisions and record them in the release metadata.
+
+After downloading the model and its checksum file, verify that the checksum file names the exact downloaded GGUF and that its SHA-256 check passes. Do not use the ZIP artifact digest as the GGUF checksum; they are hashes of different files.
+
