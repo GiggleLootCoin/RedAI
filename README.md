@@ -1,17 +1,17 @@
 # RedAI — MiniCPM5-1B
 
-RedAI is the locally runnable AI model personalized by **LittleRedBigSmile**. This repository contains the model build pipeline and its separately published MiniCPM5 candidate release.
+RedAI is the locally runnable AI model personalized by **LittleRedBigSmile**. This repository contains the model build pipeline and its separately published MiniCPM5 model release.
 
-## Current model candidate
+## Current model
 
 - **Model file:** `RedAI-MiniCPM5-1B-Q4_K_M.gguf`
 - **Foundation:** MiniCPM5-1B
 - **Personalization:** RedAI identity and Red's Ways Of Thinking
 - **Format:** GGUF, Q4_K_M quantization
 - **Build:** GitHub Actions workflow `.github/workflows/red-ai-minicpm5-candidate.yml`
-- **Candidate release:** [RedAI MiniCPM5-1B Candidate](https://github.com/GiggleLootCoin/RedAI/releases/tag/redai-minicpm5-candidate)
+- **Release:** [RedAI MiniCPM5-1B](https://github.com/GiggleLootCoin/RedAI/releases/tag/redai-minicpm5-candidate)
 
-This is a **candidate release**, not a claim that the model has been proven on every Android device. It was built and tested in GitHub Actions. It has not been confirmed running on the Samsung Galaxy A12 itself.
+The model was built and tested in GitHub Actions. It has not been confirmed running on the Samsung Galaxy A12 itself. It was built and tested in GitHub Actions. It has not been confirmed running on the Samsung Galaxy A12 itself.
 
 ## What's included in the candidate release
 
@@ -40,9 +40,9 @@ The model file is approximately 656 MiB. The runtime needs additional memory for
 
 The GitHub Actions workflow installs its own build dependencies on the temporary Linux runner. It installs Python 3.11, CPU PyTorch, Transformers, Datasets, PEFT, Accelerate, Safetensors, SentencePiece and Hugging Face Hub; fine-tunes the MiniCPM5-1B base; builds `llama.cpp`; converts the result to F16 GGUF; quantizes it to Q4_K_M; then runs model-response checks before packaging the four release assets.
 
-The recorded candidate workflow run completed successfully, including the training, conversion, quantization, verification and release-publishing steps:
+The recorded model build completed successfully, including the training, conversion, quantization, verification and release-publishing steps:
 
-[Open the candidate build run](https://github.com/GiggleLootCoin/RedAI/actions/runs/42494681618)
+[Open the model build run](https://github.com/GiggleLootCoin/RedAI/actions/runs/42494681618)
 
 These checks establish that the build and automated Linux tests passed. They do **not** establish Android installation, Galaxy A12 compatibility, acceptable response speed, or integration into the separate RedAI Android app.
 
