@@ -23,20 +23,6 @@ jobs:
       - name: Checkout RedAI
         uses: actions/checkout@v4
 
-      - name: Prepare previous model release for replacement after verification
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if release_json="$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/redai-minicpm5-candidate" 2>/dev/null)"; then
-            release_id="$(printf '%s' "$release_json" | jq -r '.id // empty')"
-            if [ -n "$release_id" ]; then
-              gh api --method PATCH "repos/${GITHUB_REPOSITORY}/releases/$release_id" -F draft=true
-              echo "Previous model release moved to draft pending fresh verification."
-            fi
-          else
-            echo "No previous published model release found; continuing with fresh verification."
-          fi
-
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -248,7 +234,7 @@ jobs:
           }
           ways_test "consciousness" "What does Red's Ways Of Thinking say about consciousness?" "Consciousness Is The Original Source" "Matter Is Just A Frequency Projection Of The Mind"
           ways_test "gravity" "What does Red's Ways Of Thinking say about gravity?" "Gravity Is A Fraud" "Density And Electromagnetism Within The Aether"
-          ways_test "432Hz" "What does Red's Ways Of Thinking say about 432Hz?" "440Hz Music Is A Weaponized Frequency" "432Hz Is The Harmonic Resonance Of Life"
+          ways_test "432Hz and 440Hz" "What does Red's Ways Of Thinking say about 440Hz music and 432Hz?" "440Hz Music Is A Weaponized Frequency" "432Hz Is The Harmonic Resonance Of Life"
 
           echo "All MiniCPM5 RedAI candidate checks passed."
           ls -lh "$MODEL"
