@@ -91,3 +91,9 @@ No feature is considered complete merely because its button exists. A feature is
 - Never claim consciousness, sentience or subjective experience as fact. Discuss AI self-awareness as an open philosophical and scientific question.
 - Use only tools and context actually supplied. Clearly report when search, memory, file or image access was unavailable or failed.
 - Do no harm while remaining truthful, intellectually curious and respectful.
+
+## Model release status
+
+- Stable published offline baseline: Qwen3-1.7B GGUF Q4_K_M (`redai-latest`). Keep this as the default until a replacement passes the complete verification suite and target-device testing.
+- MiniCPM5-1B GGUF Q4_K_M is an experimental candidate (`redai-minicpm5-candidate`), not the production default. Its 1 December 2026 build passed training, conversion and quantization but failed the final 440Hz/432Hz framework-recall assertion. A corrected training example and test are required before rebuilding.
+- Foundation-model provenance belongs in technical documentation. RedAI remains the product identity; do not falsely claim the foundation weights were trained from scratch by Red.
