@@ -1,17 +1,16 @@
 # RedAI — MiniCPM5-1B
 
-RedAI is the locally runnable AI model personalized by **LittleRedBigSmile**. This repository contains the model build pipeline and its separately published MiniCPM5 model release.
+RedAI is the locally runnable AI model personalized by **LittleRedBigSmile**. This repository contains the model build pipeline and separately published model releases.
 
-## Current model
+## Stable model and experimental candidate
 
-- **Model file:** `RedAI-MiniCPM5-1B-Q4_K_M.gguf`
-- **Foundation:** MiniCPM5-1B
+- **Current published baseline:** `RedAI.gguf` (Qwen3-1.7B, Q4_K_M), released as `redai-latest`.
+- **Experimental candidate:** `RedAI-MiniCPM5-1B-Q4_K_M.gguf` (MiniCPM5-1B, Q4_K_M), released separately as `redai-minicpm5-candidate` and kept in draft until all automated checks and Android device testing pass.
+
 - **Personalization:** RedAI identity and Red's Ways Of Thinking
-- **Format:** GGUF, Q4_K_M quantization
 - **Build:** GitHub Actions workflow `.github/workflows/red-ai-minicpm5-candidate.yml`
-- **Release:** [RedAI MiniCPM5-1B](https://github.com/GiggleLootCoin/RedAI/releases/tag/redai-minicpm5-candidate)
 
-The model was built and tested in GitHub Actions. It has not been confirmed running on the Samsung Galaxy A12 itself. It was built and tested in GitHub Actions. It has not been confirmed running on the Samsung Galaxy A12 itself.
+The MiniCPM5 candidate's training, conversion and quantization completed in GitHub Actions, but its final framework-recall verification failed on 1 December 2026. It remains a draft and must not replace the published Qwen baseline until a fresh build passes all checks and Android device testing is completed.
 
 ## What's included in the candidate release
 
@@ -38,13 +37,15 @@ The model file is approximately 656 MiB. The runtime needs additional memory for
 
 ## Build and verification
 
-The GitHub Actions workflow installs its own build dependencies on the temporary Linux runner. It installs Python 3.11, CPU PyTorch, Transformers, Datasets, PEFT, Accelerate, Safetensors, SentencePiece and Hugging Face Hub; fine-tunes the MiniCPM5-1B base; builds `llama.cpp`; converts the result to F16 GGUF; quantizes it to Q4_K_M; then runs model-response checks before packaging the four release assets.
+The MiniCPM5 workflow installs its build dependencies on a temporary Linux runner, fine-tunes the base model, converts it to GGUF, quantizes it to Q4_K_M, and runs identity, reasoning, creator-framework recall and output-quality checks before publishing the separate candidate release.
 
-The recorded model build completed successfully, including the training, conversion, quantization, verification and release-publishing steps:
+The earlier candidate build passed training, conversion and quantization but failed its final 440Hz/432Hz framework-recall gate. The stable Qwen release remains separate:
 
-[Open the model build run](https://github.com/GiggleLootCoin/RedAI/actions/runs/42494681618)
+- [Stable Qwen-based RedAI release](https://github.com/GiggleLootCoin/RedAI/releases/tag/redai-latest)
+- [MiniCPM5 candidate release](https://github.com/GiggleLootCoin/RedAI/releases/tag/redai-minicpm5-candidate)
+- [Earlier failed candidate build](https://github.com/GiggleLootCoin/RedAI/actions/runs/46617293527)
 
-These checks establish that the build and automated Linux tests passed. They do **not** establish Android installation, Galaxy A12 compatibility, acceptable response speed, or integration into the separate RedAI Android app.
+These checks establish build and automated-test results only. They do **not** establish Galaxy A12 compatibility, acceptable response speed, or successful integration into the separate RedAI Android app. Physical-device testing is still required.
 
 ## What the GGUF does and does not provide
 
@@ -60,5 +61,4 @@ These checks establish that the build and automated Linux tests passed. They do 
 
 The workflow currently resolves the upstream MiniCPM5-1B model and the latest `llama.cpp` source at build time rather than pinning both to immutable revisions. A future reproducible build should pin those upstream revisions and record them in the release metadata.
 
-After downloading the model and its checksum file, verify that the checksum file names the exact downloaded GGUF and that its SHA-256 check passes. Do not use the ZIP artifact digest as the GGUF checksum; they are hashes of different files.
-
+After downloading the model and its checksum file, verify that the checksum file names the exact downloaded GGUF and that its SHA-256 check passes. Do not use the ZIP artifact digest as the GGUF checksum.
